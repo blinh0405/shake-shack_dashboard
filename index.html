@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ShakeStats — Customer Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  :root {
+    --green: #2db55d;
+    --green-dark: #1a8c42;
+    --green-light: #e8f8ee;
+    --green-mid: #a8e6c0;
+    --cream: #faf9f6;
+    --white: #ffffff;
+    --ink: #1a1a18;
+    --ink-mid: #4a4a46;
+    --ink-light: #9a9a94;
+    --red: #e84040;
+    --amber: #f5a623;
+    --card-radius: 20px;
+    --btn-radius: 50px;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* NAV */
+  nav {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 32px;
+    background: var(--white);
+    border-bottom: 1.5px solid #e8e8e2;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .nav-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px; font-weight: 900;
+    color: var(--ink);
+    letter-spacing: -0.5px;
+  }
+  .nav-logo span { color: var(--green); }
+  .nav-pills { display: flex; gap: 6px; }
+  .nav-pill {
+    padding: 7px 18px; border-radius: var(--btn-radius);
+    font-size: 13px; font-weight: 500;
+    cursor: pointer; transition: all 0.2s;
+    border: 1.5px solid transparent;
+    background: transparent; color: var(--ink-mid);
+  }
+  .nav-pill.active, .nav-pill:hover {
+    background: var(--green-light);
+    color: var(--green-dark);
+    border-color: var(--green-mid);
+  }
+
+  /* HERO */
+  .hero {
+    padding: 52px 32px 40px;
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 32px;
+    flex-wrap: wrap;
+  }
+  .hero-text h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(36px, 5vw, 60px);
+    font-weight: 900;
+    line-height: 1.05;
+    letter-spacing: -2px;
+    color: var(--ink);
+  }
+  .hero-text h1 em { color: var(--green); font-style: normal; }
+  .hero-text p {
+    margin-top: 14px;
+    font-size: 16px; color: var(--ink-mid); font-weight: 300; line-height: 1.6;
+    max-width: 380px;
+  }
+  .hero-kpis {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;
+    min-width: 280px;
+  }
+  .kpi-card {
+    background: var(--white);
+    border-radius: var(--card-radius);
+    padding: 20px 22px;
+    border: 1.5px solid #e8e8e2;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .kpi-card:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(0,0,0,0.07); }
+  .kpi-val {
+    font-family: 'Playfair Display', serif;
+    font-size: 32px; font-weight: 700;
+    color: var(--ink); line-height: 1;
+  }
+  .kpi-val.green { color: var(--green); }
+  .kpi-label { font-size: 12px; color: var(--ink-light); margin-top: 4px; font-weight: 500; letter-spacing: 0.03em; }
+
+  /* SECTION LAYOUT */
+  .section { padding: 0 32px 48px; }
+  .section-header {
+    display: flex; align-items: baseline; gap: 12px;
+    margin-bottom: 24px;
+  }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 26px; font-weight: 700;
+    color: var(--ink); letter-spacing: -0.5px;
+  }
+  .section-tag {
+    background: var(--green-light); color: var(--green-dark);
+    font-size: 11px; font-weight: 600; letter-spacing: 0.07em;
+    padding: 4px 12px; border-radius: 20px; text-transform: uppercase;
+  }
+  .divider { height: 1.5px; background: #e8e8e2; margin: 0 32px 40px; }
+
+  /* BURGER SECTION */
+  .burger-section {
+    background: var(--white);
+    border-radius: 28px;
+    border: 1.5px solid #e8e8e2;
+    padding: 40px;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 32px; flex-wrap: wrap;
+    margin-bottom: 40px;
+  }
+  .burger-copy h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px; font-weight: 700; letter-spacing: -0.5px;
+    margin-bottom: 10px;
+  }
+  .burger-copy p { font-size: 14px; color: var(--ink-mid); line-height: 1.6; max-width: 280px; }
+  .assemble-btn {
+    margin-top: 20px;
+    padding: 13px 32px;
+    background: var(--green);
+    color: white;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px; font-weight: 600;
+    border: none; border-radius: var(--btn-radius);
+    cursor: pointer;
+    transition: background 0.2s, transform 0.15s;
+  }
+  .assemble-btn:hover { background: var(--green-dark); transform: scale(1.03); }
+  .assemble-btn:active { transform: scale(0.97); }
+
+  /* BURGER ANIMATION */
+  .burger-stage {
+    width: 220px; height: 260px;
+    position: relative; flex-shrink: 0;
+  }
+  .ingredient {
+    position: absolute; left: 50%; transform: translateX(-50%);
+    width: 160px;
+    transition: top 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s ease;
+  }
+  .ingredient svg { width: 100%; height: auto; display: block; }
+
+  /* BUN TOP */    #bun-top    { top: -80px; opacity: 0; }
+  /* LETTUCE */    #lettuce    { top: -50px; opacity: 0; }
+  /* TOMATO */     #tomato     { top: -20px; opacity: 0; }
+  /* PATTY */      #patty      { top: 10px;  opacity: 0; }
+  /* BUN BOTTOM */ #bun-bottom { top: 40px;  opacity: 0; }
+
+  .burger-stage.assembled #bun-top    { top: 10px;  opacity: 1; }
+  .burger-stage.assembled #lettuce    { top: 88px;  opacity: 1; transition-delay: 0.06s; }
+  .burger-stage.assembled #tomato     { top: 118px; opacity: 1; transition-delay: 0.12s; }
+  .burger-stage.assembled #patty      { top: 148px; opacity: 1; transition-delay: 0.18s; }
+  .burger-stage.assembled #bun-bottom { top: 192px; opacity: 1; transition-delay: 0.24s; }
+
+  /* SEGMENTS */
+  .segments-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+  }
+  .seg-card {
+    background: var(--white);
+    border: 1.5px solid #e8e8e2;
+    border-radius: var(--card-radius);
+    padding: 26px;
+    position: relative; overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .seg-card:hover { transform: translateY(-4px); box-shadow: 0 14px 36px rgba(0,0,0,0.08); }
+  .seg-accent {
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 4px;
+  }
+  .seg-card.loyal .seg-accent { background: var(--green); }
+  .seg-card.infreq .seg-accent { background: var(--amber); }
+  .seg-card.atrisk .seg-accent { background: var(--red); }
+  .seg-pill {
+    display: inline-block; font-size: 11px; font-weight: 600;
+    padding: 4px 12px; border-radius: 20px; text-transform: uppercase;
+    letter-spacing: 0.06em; margin-bottom: 14px;
+  }
+  .loyal .seg-pill  { background: var(--green-light); color: var(--green-dark); }
+  .infreq .seg-pill { background: #fff8ec; color: #8a5e00; }
+  .atrisk .seg-pill { background: #fdeaea; color: #8a0000; }
+  .seg-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 48px; font-weight: 700; line-height: 1;
+    color: var(--ink);
+  }
+  .seg-pct { font-size: 13px; color: var(--ink-light); margin-bottom: 18px; }
+  .seg-stats { display: flex; flex-direction: column; gap: 8px; }
+  .stat-line {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 13px;
+  }
+  .stat-line .lbl { color: var(--ink-light); }
+  .stat-line .val { font-weight: 500; }
+  .stat-bar-wrap { margin-top: 4px; height: 4px; background: #f0f0ec; border-radius: 2px; }
+  .stat-bar { height: 100%; border-radius: 2px; }
+
+  /* CHARTS GRID */
+  .charts-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 16px;
+  }
+  .chart-card {
+    background: var(--white);
+    border: 1.5px solid #e8e8e2;
+    border-radius: var(--card-radius);
+    padding: 26px;
+  }
+  .chart-label {
+    font-size: 13px; font-weight: 600; color: var(--ink);
+    margin-bottom: 18px;
+  }
+  .chart-sub { font-size: 12px; color: var(--ink-light); font-weight: 400; }
+
+  /* OFFERS */
+  .offers-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+  }
+  .offer-card {
+    background: var(--white);
+    border: 1.5px solid #e8e8e2;
+    border-radius: var(--card-radius);
+    padding: 26px;
+    display: flex; flex-direction: column; gap: 12px;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .offer-card:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(0,0,0,0.07); }
+  .offer-card.featured { background: var(--green); border-color: var(--green); color: white; }
+  .offer-icon {
+    font-size: 26px; width: 48px; height: 48px;
+    background: var(--green-light); border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .offer-card.featured .offer-icon { background: rgba(255,255,255,0.2); }
+  .offer-title { font-size: 15px; font-weight: 600; }
+  .offer-card.featured .offer-title { color: white; }
+  .offer-desc { font-size: 13px; color: var(--ink-mid); line-height: 1.5; }
+  .offer-card.featured .offer-desc { color: rgba(255,255,255,0.8); }
+  .offer-target {
+    font-size: 11px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase;
+    color: var(--green); margin-top: auto;
+  }
+  .offer-card.featured .offer-target { color: rgba(255,255,255,0.7); }
+
+  /* LOYALTY BARS */
+  .loyalty-breakdown {
+    background: var(--white);
+    border: 1.5px solid #e8e8e2;
+    border-radius: var(--card-radius);
+    padding: 26px;
+  }
+  .loy-row {
+    display: flex; align-items: center; gap: 14px;
+    margin-bottom: 16px;
+  }
+  .loy-label { font-size: 13px; color: var(--ink-mid); min-width: 72px; }
+  .loy-track { flex: 1; height: 10px; background: #f0f0ec; border-radius: 5px; overflow: hidden; }
+  .loy-fill {
+    height: 100%; border-radius: 5px; background: var(--green);
+    transform: scaleX(0); transform-origin: left;
+    transition: transform 1s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .loy-count { font-size: 13px; font-weight: 600; min-width: 36px; text-align: right; }
+
+  /* SCROLL ANIMATION */
+  .fade-in {
+    opacity: 0; transform: translateY(24px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .fade-in.visible { opacity: 1; transform: translateY(0); }
+
+  /* FOOTER */
+  footer {
+    text-align: center; padding: 32px;
+    font-size: 12px; color: var(--ink-light);
+    border-top: 1.5px solid #e8e8e2;
+  }
+  footer span { color: var(--green); }
+
+  @media (max-width: 600px) {
+    nav { padding: 14px 20px; }
+    .nav-pills { display: none; }
+    .hero, .section { padding-left: 20px; padding-right: 20px; }
+    .divider { margin-left: 20px; margin-right: 20px; }
+    .burger-section { padding: 28px 20px; }
+    .burger-stage { width: 170px; height: 220px; }
+    .ingredient { width: 120px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Shake<span>Stats</span></div>
+  <div class="nav-pills">
+    <button class="nav-pill active" onclick="scrollTo('#segments')">Segments</button>
+    <button class="nav-pill" onclick="scrollTo('#frequency')">Frequency</button>
+    <button class="nav-pill" onclick="scrollTo('#loyalty')">Loyalty</button>
+    <button class="nav-pill" onclick="scrollTo('#offers')">Offers</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-text fade-in">
+    <h1>Your customers,<br><em>decoded.</em></h1>
+    <p>Real-time intelligence across 1,000 users — from loyal regulars to at-risk guests slipping away.</p>
+  </div>
+  <div class="hero-kpis fade-in">
+    <div class="kpi-card">
+      <div class="kpi-val green">1,000</div>
+      <div class="kpi-label">Total users</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-val">$15.57</div>
+      <div class="kpi-label">Avg order value</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-val">4.4</div>
+      <div class="kpi-label">Visits / month</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-val green">41%</div>
+      <div class="kpi-label">Promo uptake</div>
+    </div>
+  </div>
+</div>
+
+<!-- BURGER -->
+<div class="section">
+  <div class="burger-section fade-in">
+    <div class="burger-copy">
+      <h2>Meet the ShackBurger<br>Customer</h2>
+      <p>Every ingredient tells a story. 197 loyal fans visit 10× a month and spend $22. Click to see how the perfect customer is built.</p>
+      <button class="assemble-btn" id="assembleBtn" onclick="toggleBurger()">Assemble the Burger</button>
+    </div>
+    <div class="burger-stage" id="burgerStage">
+
+      <!-- BUN TOP -->
+      <div class="ingredient" id="bun-top">
+        <svg viewBox="0 0 160 55" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="80" cy="38" rx="78" ry="16" fill="#c97b2e"/>
+          <path d="M2 38 Q80 2 158 38" fill="#e8962a"/>
+          <ellipse cx="80" cy="38" rx="78" ry="6" fill="#d4851e"/>
+          <circle cx="50" cy="18" r="4" fill="#e8a030" opacity="0.6"/>
+          <circle cx="80" cy="12" r="5" fill="#e8a030" opacity="0.5"/>
+          <circle cx="112" cy="20" r="3.5" fill="#e8a030" opacity="0.6"/>
+        </svg>
+      </div>
+
+      <!-- LETTUCE -->
+      <div class="ingredient" id="lettuce">
+        <svg viewBox="0 0 160 22" xmlns="http://www.w3.org/2000/svg">
+          <path d="M4 14 Q20 2 36 14 Q52 26 68 12 Q84 -2 100 12 Q116 26 132 12 Q148 2 158 14 L158 20 Q80 30 4 20Z" fill="#4caf50"/>
+          <path d="M4 14 Q20 6 36 14 Q52 22 68 12 Q84 2 100 12 Q116 22 132 12 Q148 6 158 14" fill="none" stroke="#388e3c" stroke-width="1.5"/>
+        </svg>
+      </div>
+
+      <!-- TOMATO -->
+      <div class="ingredient" id="tomato">
+        <svg viewBox="0 0 160 20" xmlns="http://www.w3.org/2000/svg">
+          <rect x="6" y="3" width="148" height="14" rx="7" fill="#e84040"/>
+          <rect x="6" y="3" width="148" height="7" rx="5" fill="#ef5350" opacity="0.6"/>
+          <line x1="40" y1="3" x2="40" y2="17" stroke="#c62828" stroke-width="0.8" opacity="0.4"/>
+          <line x1="80" y1="3" x2="80" y2="17" stroke="#c62828" stroke-width="0.8" opacity="0.4"/>
+          <line x1="120" y1="3" x2="120" y2="17" stroke="#c62828" stroke-width="0.8" opacity="0.4"/>
+        </svg>
+      </div>
+
+      <!-- PATTY -->
+      <div class="ingredient" id="patty">
+        <svg viewBox="0 0 160 28" xmlns="http://www.w3.org/2000/svg">
+          <rect x="4" y="2" width="152" height="24" rx="8" fill="#5d3a1a"/>
+          <rect x="4" y="2" width="152" height="10" rx="7" fill="#7b4a20" opacity="0.5"/>
+          <ellipse cx="40" cy="14" rx="18" ry="5" fill="#4a2e0e" opacity="0.3"/>
+          <ellipse cx="100" cy="14" rx="22" ry="5" fill="#4a2e0e" opacity="0.3"/>
+        </svg>
+      </div>
+
+      <!-- BUN BOTTOM -->
+      <div class="ingredient" id="bun-bottom">
+        <svg viewBox="0 0 160 30" xmlns="http://www.w3.org/2000/svg">
+          <rect x="2" y="2" width="156" height="18" rx="9" fill="#e8962a"/>
+          <rect x="2" y="2" width="156" height="8" rx="7" fill="#f0a830" opacity="0.6"/>
+          <ellipse cx="80" cy="22" rx="78" ry="7" fill="#c97b2e"/>
+        </svg>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- SEGMENTS -->
+<div class="section" id="segments">
+  <div class="section-header fade-in">
+    <div class="section-title">Customer segments</div>
+    <div class="section-tag">3 groups</div>
+  </div>
+  <div class="segments-grid">
+
+    <div class="seg-card loyal fade-in">
+      <div class="seg-accent"></div>
+      <div class="seg-pill">Loyal</div>
+      <div class="seg-num">197</div>
+      <div class="seg-pct">19.7% of all users</div>
+      <div class="seg-stats">
+        <div class="stat-line"><span class="lbl">Visits / mo</span><span class="val" style="color:var(--green)">10.0</span></div>
+        <div class="stat-bar-wrap"><div class="stat-bar" style="width:83%;background:var(--green)"></div></div>
+        <div class="stat-line"><span class="lbl">Avg order</span><span class="val">$21.91</span></div>
+        <div class="stat-bar-wrap"><div class="stat-bar" style="width:78%;background:var(--green)"></div></div>
+        <div class="stat-line"><span class="lbl">Drop-off rate</span><span class="val" style="color:var(--green)">13%</span></div>
+        <div class="stat-bar-wrap"><div class="stat-bar" style="width:13%;background:var(--green)"></div></div>
+        <div class="stat-line"><span class="lbl">Top channel</span><span class="val">Mobile App</span></div>
+      </div>
+    </div>
+
+    <div class="seg-card infreq fade-in">
+      <div class="seg-accent"></div>
+      <div class="seg-pill">Infrequent</div>
+      <div class="seg-num">451</div>
+      <div class="seg-pct">45.1% of all users</div>
+      <div class="seg-stats">
+        <div class="stat-line"><span class="lbl">Visits / mo</span><span class="val" style="color:var(--amber)">3.7</span></div>
+        <div class="stat-bar-wrap"><div class="stat-bar" style="width:31%;background:var(--amber)"></div></div>
+        <div class="stat-line"><span class="lbl">Avg order</span><span class="val">$15.09</span></div>
+        <div class="stat-bar-wrap"><div class="stat-bar" style="width:54%;background:var(--amber)"></div></div>
+        <div class="stat-line"><span class="lbl">Drop-off rate</span><span class="val" style="color:var(--amber)">39%</span></div>
+        <div class="stat-bar-wrap"><div class="stat-bar" style="width:39%;background:var(--amber)"></div></div>
+        <div class="stat-line"><span class="lbl">Top channel</span><span class="val">In-Store</span></div>
+      </div>
+    </div>
+
+    <div class="seg-card atrisk fade-in">
+      <div class="seg-accent"></div>
+      <div class="seg-pill">At-risk / new</div>
+      <div class="seg-num">352</div>
+      <div class="seg-pct">35.2% of all users</div>
+      <div class="seg-stats">
+        <div class="stat-line"><span class="lbl">Visits / mo</span><span class="val" style="color:var(--red)">1.1</span></div>
+        <div class="stat-bar-wrap"><div class="stat-bar" style="width:9%;background:var(--red)"></div></div>
+        <div class="stat-line"><span class="lbl">Avg order</span><span class="val">$11.84</span></div>
+        <div class="stat-bar-wrap"><div class="stat-bar" style="width:42%;background:var(--red)"></div></div>
+        <div class="stat-line"><span class="lbl">Drop-off rate</span><span class="val" style="color:var(--red)">69%</span></div>
+        <div class="stat-bar-wrap"><div class="stat-bar" style="width:69%;background:var(--red)"></div></div>
+        <div class="stat-line"><span class="lbl">Top channel</span><span class="val">Delivery</span></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- FREQUENCY + DROPOFF -->
+<div class="section" id="frequency">
+  <div class="section-header fade-in">
+    <div class="section-title">Visit frequency & drop-off</div>
+    <div class="section-tag">Behaviour</div>
+  </div>
+  <div class="charts-grid">
+    <div class="chart-card fade-in">
+      <div class="chart-label">Visits per month <span class="chart-sub">— distribution</span></div>
+      <div style="position:relative;height:220px;"><canvas id="freqChart"></canvas></div>
+    </div>
+    <div class="chart-card fade-in">
+      <div class="chart-label">Session drop-off rate <span class="chart-sub">— by segment</span></div>
+      <div style="position:relative;height:220px;"><canvas id="dropChart"></canvas></div>
+    </div>
+    <div class="chart-card fade-in">
+      <div class="chart-label">Order channel split <span class="chart-sub">— all users</span></div>
+      <div style="position:relative;height:220px;"><canvas id="channelChart"></canvas></div>
+    </div>
+    <div class="chart-card fade-in">
+      <div class="chart-label">Preferred visit time <span class="chart-sub">— all users</span></div>
+      <div style="position:relative;height:220px;"><canvas id="timeChart"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- LOYALTY -->
+<div class="section" id="loyalty">
+  <div class="section-header fade-in">
+    <div class="section-title">Loyalty dashboard</div>
+    <div class="section-tag">Points</div>
+  </div>
+  <div class="charts-grid">
+    <div class="loyalty-breakdown fade-in">
+      <div class="chart-label" style="margin-bottom:22px">Points tier breakdown</div>
+      <div class="loy-row">
+        <div class="loy-label">0 – 50</div>
+        <div class="loy-track"><div class="loy-fill" id="lf1" style="--w:0.397"></div></div>
+        <div class="loy-count">397</div>
+      </div>
+      <div class="loy-row">
+        <div class="loy-label">51 – 150</div>
+        <div class="loy-track"><div class="loy-fill" id="lf2" style="--w:0.304;background:var(--amber)"></div></div>
+        <div class="loy-count">304</div>
+      </div>
+      <div class="loy-row">
+        <div class="loy-label">151 – 300</div>
+        <div class="loy-track"><div class="loy-fill" id="lf3" style="--w:0.190"></div></div>
+        <div class="loy-count">190</div>
+      </div>
+      <div class="loy-row">
+        <div class="loy-label">301+</div>
+        <div class="loy-track"><div class="loy-fill" id="lf4" style="--w:0.103"></div></div>
+        <div class="loy-count">103</div>
+      </div>
+      <div style="margin-top:18px;padding-top:16px;border-top:1px solid #f0f0ec;font-size:13px;color:var(--ink-light)">
+        Only <strong style="color:var(--green)">10.3%</strong> of users hold 300+ points — the highest-engagement tier
+      </div>
+    </div>
+    <div class="chart-card fade-in">
+      <div class="chart-label">Loyalty points → visit frequency</div>
+      <div style="position:relative;height:220px;"><canvas id="loyChart"></canvas></div>
+    </div>
+    <div class="chart-card fade-in" style="grid-column: span 2;">
+      <div class="chart-label">Avg order value by segment <span class="chart-sub">— upsell opportunity</span></div>
+      <div style="position:relative;height:180px;"><canvas id="aovChart"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- OFFERS -->
+<div class="section" id="offers">
+  <div class="section-header fade-in">
+    <div class="section-title">Personalised offers</div>
+    <div class="section-tag">Campaigns</div>
+  </div>
+  <div class="offers-grid">
+    <div class="offer-card featured fade-in">
+      <div class="offer-icon">🍔</div>
+      <div class="offer-title">Double Shack Wednesday</div>
+      <div class="offer-desc">Reward your 197 loyal fans with a BOGO mid-week. Their avg visit is already 10×/mo — this deepens the habit.</div>
+      <div class="offer-target">Target: Loyal · 197 users</div>
+    </div>
+    <div class="offer-card fade-in">
+      <div class="offer-icon">⭐</div>
+      <div class="offer-title">First loyalty bonus</div>
+      <div class="offer-desc">Auto-enrol Infrequent users with a 2× points week. The 50–150pt range is the critical unlock for behaviour change.</div>
+      <div class="offer-target">Target: Infrequent · 451 users</div>
+    </div>
+    <div class="offer-card fade-in">
+      <div class="offer-icon">📱</div>
+      <div class="offer-title">App download push</div>
+      <div class="offer-desc">Mobile App users visit 6× vs 2.9× on other channels. Offer a free ShackSauce with first app order.</div>
+      <div class="offer-target">Target: Infrequent + At-risk</div>
+    </div>
+    <div class="offer-card fade-in">
+      <div class="offer-icon">🔔</div>
+      <div class="offer-title">Win-back weekend</div>
+      <div class="offer-desc">Users MIA for 20+ days get a "We miss you" push with a limited-time 20% off. 352 at-risk guests need a reason to return.</div>
+      <div class="offer-target">Target: At-risk · 352 users</div>
+    </div>
+    <div class="offer-card fade-in">
+      <div class="offer-icon">🌙</div>
+      <div class="offer-title">Night owl bundle</div>
+      <div class="offer-desc">34% of loyal users prefer night visits. Launch a late-night combo (9pm–midnight) to deepen their evening ritual.</div>
+      <div class="offer-target">Target: Loyal night-time users</div>
+    </div>
+    <div class="offer-card fade-in">
+      <div class="offer-icon">🚗</div>
+      <div class="offer-title">Delivery to app bridge</div>
+      <div class="offer-desc">49% of at-risk users order via delivery. Intercept at checkout with an in-app exclusive discount — convert them to direct.</div>
+      <div class="offer-target">Target: At-risk delivery users</div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  Built with <span>♥</span> for ShakeStats — Customer Intelligence Platform &nbsp;·&nbsp; 1,000 users analysed
+</footer>
+
+<script>
+  /* ---- SCROLL TO ---- */
+  function scrollTo(id) {
+    document.querySelector(id).scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  /* ---- BURGER TOGGLE ---- */
+  let assembled = false;
+  function toggleBurger() {
+    assembled = !assembled;
+    const stage = document.getElementById('burgerStage');
+    const btn = document.getElementById('assembleBtn');
+    stage.classList.toggle('assembled', assembled);
+    btn.textContent = assembled ? 'Disassemble' : 'Assemble the Burger';
+  }
+
+  /* ---- INTERSECTION OBSERVER (fade-in + loyalty bars) ---- */
+  const loyBars = {
+    lf1: 39.7, lf2: 30.4, lf3: 19.0, lf4: 10.3
+  };
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        // Trigger loyalty bars
+        ['lf1','lf2','lf3','lf4'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.style.transform = `scaleX(${parseFloat(el.style.getPropertyValue('--w'))})`;
+        });
+      }
+    });
+  }, { threshold: 0.15 });
+
+  document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+  /* ---- CHART.JS DEFAULTS ---- */
+  Chart.defaults.font.family = "'DM Sans', sans-serif";
+  Chart.defaults.color = '#9a9a94';
+  Chart.defaults.font.size = 12;
+  const GREEN = '#2db55d', AMBER = '#f5a623', RED = '#e84040';
+  const GREEN_L = '#a8e6c0', AMBER_L = '#fde5a8', RED_L = '#f9b8b8';
+
+  /* ---- FREQUENCY CHART ---- */
+  new Chart(document.getElementById('freqChart'), {
+    type: 'bar',
+    data: {
+      labels: ['1–2 visits', '3–5 visits', '6–9 visits', '10+ visits'],
+      datasets: [{
+        data: [335, 290, 178, 108],
+        backgroundColor: [RED_L, AMBER_L, GREEN_L, GREEN],
+        borderRadius: 8, borderSkipped: false,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ` ${c.parsed.y} users` } } },
+      scales: {
+        x: { grid: { display: false }, border: { display: false } },
+        y: { grid: { color: '#f0f0ec' }, border: { display: false }, beginAtZero: true }
+      }
+    }
+  });
+
+  /* ---- DROP-OFF CHART ---- */
+  new Chart(document.getElementById('dropChart'), {
+    type: 'bar',
+    data: {
+      labels: ['Loyal', 'Infrequent', 'At-risk'],
+      datasets: [{
+        data: [13, 39, 69],
+        backgroundColor: [GREEN, AMBER, RED],
+        borderRadius: 8, borderSkipped: false,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ` ${c.parsed.y}% avg drop-off` } } },
+      scales: {
+        x: { grid: { display: false }, border: { display: false } },
+        y: { grid: { color: '#f0f0ec' }, border: { display: false }, ticks: { callback: v => v + '%' }, max: 100 }
+      }
+    }
+  });
+
+  /* ---- CHANNEL CHART ---- */
+  new Chart(document.getElementById('channelChart'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Mobile App', 'In-Store', 'Delivery'],
+      datasets: [{ data: [364, 351, 285], backgroundColor: [GREEN, AMBER, '#b4b2a9'], borderWidth: 0, hoverOffset: 6 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      cutout: '64%',
+      plugins: {
+        legend: { display: true, position: 'right', labels: { boxWidth: 12, padding: 14, font: { size: 12 } } },
+        tooltip: { callbacks: { label: c => ` ${c.label}: ${c.parsed}` } }
+      }
+    }
+  });
+
+  /* ---- TIME CHART ---- */
+  new Chart(document.getElementById('timeChart'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Afternoon', 'Evening', 'Morning', 'Night'],
+      datasets: [{ data: [365, 292, 276, 67], backgroundColor: [AMBER, GREEN, '#85B7EB', '#534AB7'], borderWidth: 0, hoverOffset: 6 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      cutout: '64%',
+      plugins: {
+        legend: { display: true, position: 'right', labels: { boxWidth: 12, padding: 14, font: { size: 12 } } },
+        tooltip: { callbacks: { label: c => ` ${c.label}: ${c.parsed}` } }
+      }
+    }
+  });
+
+  /* ---- LOYALTY CHART ---- */
+  new Chart(document.getElementById('loyChart'), {
+    type: 'bar',
+    data: {
+      labels: ['0–50 pts', '51–150 pts', '151–300 pts', '301+ pts'],
+      datasets: [{
+        label: 'Avg visits/month',
+        data: [1.32, 3.69, 6.89, 10.51],
+        backgroundColor: [RED_L, AMBER_L, GREEN_L, GREEN],
+        borderRadius: 8, borderSkipped: false,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ` ${c.parsed.y.toFixed(1)} visits/month` } } },
+      scales: {
+        x: { grid: { display: false }, border: { display: false } },
+        y: { grid: { color: '#f0f0ec' }, border: { display: false }, beginAtZero: true }
+      }
+    }
+  });
+
+  /* ---- AOV CHART ---- */
+  new Chart(document.getElementById('aovChart'), {
+    type: 'bar',
+    data: {
+      labels: ['At-risk / new', 'Infrequent', 'Loyal'],
+      datasets: [{
+        data: [11.84, 15.09, 21.91],
+        backgroundColor: [RED, AMBER, GREEN],
+        borderRadius: 8, borderSkipped: false, barThickness: 40,
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ` $${c.parsed.x.toFixed(2)} avg order` } } },
+      scales: {
+        x: { grid: { color: '#f0f0ec' }, border: { display: false }, ticks: { callback: v => '$' + v }, min: 8, max: 25 },
+        y: { grid: { display: false }, border: { display: false } }
+      }
+    }
+  });
+
+  /* ---- AUTO-ASSEMBLE BURGER on first scroll-in ---- */
+  const burgerObserver = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting && !assembled) {
+        setTimeout(() => { assembled = true; document.getElementById('burgerStage').classList.add('assembled'); document.getElementById('assembleBtn').textContent = 'Disassemble'; }, 400);
+        burgerObserver.disconnect();
+      }
+    });
+  }, { threshold: 0.5 });
+  burgerObserver.observe(document.querySelector('.burger-section'));
+</script>
+</body>
+</html>
